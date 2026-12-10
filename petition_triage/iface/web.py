@@ -1,4 +1,4 @@
-"""FastAPI entry point for xinfang."""
+"""FastAPI entry point for petition_triage."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from xinfang import __version__
-from xinfang.domain.engine import CaseValidationError, build_draft
+from petition_triage import __version__
+from petition_triage.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="信访分诊", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "xinfang"
+name = "petition_triage"
 version = "0.1.0"
 description = "信访分诊：政务工单分流"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-xinfang = "xinfang.iface.cli:app"
+petition_triage = "petition_triage.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["xinfang"]
+packages = ["petition_triage"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["xinfang"]
+known-first-party = ["petition_triage"]

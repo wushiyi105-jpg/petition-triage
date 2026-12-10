@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-38-xinfang-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-38-petition-triage-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m xinfang intake --input examples/xinfang-case.json`
-- Web：`uvicorn xinfang.iface.web:app`
+- CLI：`python -m petition_triage intake --input examples/petition-triage-case.json`
+- Web：`uvicorn petition_triage.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 

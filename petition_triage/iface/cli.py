@@ -1,4 +1,4 @@
-"""Typer command line for xinfang."""
+"""Typer command line for petition_triage."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from xinfang import __version__
-from xinfang.domain.engine import CaseValidationError, build_draft, load_case
+from petition_triage import __version__
+from petition_triage.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="信访分诊：政务工单分流")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "xinfang-case.json"
-    console.print(f"package=xinfang version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "petition-triage-case.json"
+    console.print(f"package=petition_triage version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

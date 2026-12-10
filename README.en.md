@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m xinfang intake --input examples/xinfang-case.json --out draft.json
-uvicorn xinfang.iface.web:app --reload
+python -m petition_triage intake --input examples/petition-triage-case.json --out draft.json
+uvicorn petition_triage.iface.web:app --reload
 ```
 
 ## Author
