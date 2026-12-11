@@ -130,7 +130,9 @@ def test_web_report_flow(case, model_env, store_db):
     response = client.post("/reports", json=case)
     assert response.status_code == 200, response.text
     report_id = response.json()["report_id"]
-    assert client.get(f"/reports/{report_id}").json()["gates"]["total"] == 28
+    payload = client.get(f"/reports/{report_id}").json()
+    assert len(payload["gates"]) == 28
+    assert payload["counts"]["matter_count"] == 4
     assert client.get("/page", params={"report_id": report_id}).status_code == 200
     assert client.get(f"/package/{report_id}").text.startswith("package:")
     assert client.get(f"/matters/{report_id}").json()[0]["matter_id"] == "M-01"

@@ -91,12 +91,13 @@ def render_report(case: dict, facts: dict, output: dict, gates: list[dict]) -> s
     lines += [f"## {spec.REPORT_SECTIONS[3]}", ""]
     decisions = {item["matter_id"]: item for item in output["decisions"]}
     for item in facts["items"]:
-        decision = decisions[item["matter_id"]]
+        decision = decisions.get(item["matter_id"], {})
         lines.append(f"### {item['matter_id']} {item['category_label']}")
         lines.append("")
         lines.append(f"- 事项：{item['summary']}")
         lines.append(f"- 决定：{item['status_label']}；承办：{item['responsible_unit']}")
-        lines.append(f"- 理由：{decision['reason']}")
+        reason = decision.get("reason", "（模型未提供该事项理由）")
+        lines.append(f"- 理由：{reason}")
         lines.append(f"- 启用规则：{'、'.join(_rule_text(ref) for ref in item['basis_refs'])}")
         lines.append("")
 
@@ -176,7 +177,7 @@ def render_package(case: dict, facts: dict, output: dict) -> str:
     ]
     decisions = {item["matter_id"]: item for item in output["decisions"]}
     for item in facts["items"]:
-        decision = decisions[item["matter_id"]]
+        decision = decisions.get(item["matter_id"], {})
         lines.append(f"## P-{item['seq']:02d} {item['matter_id']} {item['category_label']}")
         lines.append(f"status: {item['decision']}")
         lines.append(f"unit: {item['responsible_unit']}")
@@ -184,7 +185,7 @@ def render_package(case: dict, facts: dict, output: dict) -> str:
         lines.append(f"accept_deadline: {item['accept_deadline'] or 'n/a'}")
         lines.append(f"reply_deadline: {item['reply_deadline'] or 'n/a'}")
         lines.append(f"gaps: {', '.join(gap['material'] for gap in item['gaps']) or 'none'}")
-        lines.append(f"reason: {decision['reason']}")
+        lines.append(f"reason: {decision.get('reason', '（模型未提供该事项理由）')}")
         lines.append("")
     lines.append("reply_points:")
     for point in output["reply_points"]:
