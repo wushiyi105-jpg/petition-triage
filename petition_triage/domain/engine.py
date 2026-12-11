@@ -71,9 +71,10 @@ def build_draft(case: dict) -> dict[str, Any]:
 
 
 def _write_evidence(record: dict, root: Path) -> None:
+    """Write evidence with LF so local Windows bytes equal CI bytes."""
     root.mkdir(parents=True, exist_ok=True)
-    (root / "report.md").write_text(record["report"], encoding="utf-8")
-    (root / "package.txt").write_text(record["package"], encoding="utf-8")
+    (root / "report.md").write_text(record["report"], encoding="utf-8", newline="\n")
+    (root / "package.txt").write_text(record["package"], encoding="utf-8", newline="\n")
     (root / "summary.json").write_text(
         json.dumps(
             {
@@ -88,6 +89,7 @@ def _write_evidence(record: dict, root: Path) -> None:
             indent=2,
         ),
         encoding="utf-8",
+        newline="\n",
     )
 
 

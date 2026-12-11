@@ -58,10 +58,12 @@ def main() -> int:
         except gate_mod.GateFailure as error:
             gate_failure = [gate["check_id"] for gate in error.failed]
 
-    (BUILD / "sheet.md").write_text(first["report"], encoding="utf-8")
-    (BUILD / "package.txt").write_text(first["package"], encoding="utf-8")
+    (BUILD / "sheet.md").write_text(first["report"], encoding="utf-8", newline="\n")
+    (BUILD / "package.txt").write_text(first["package"], encoding="utf-8", newline="\n")
     (BUILD / "draft.json").write_text(
-        json.dumps(engine.build_draft(case), ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(engine.build_draft(case), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+        newline="\n",
     )
 
     for name in (
@@ -92,7 +94,9 @@ def main() -> int:
         "http_requests": requests,
     }
     (BUILD / "ci-summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+        newline="\n",
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
