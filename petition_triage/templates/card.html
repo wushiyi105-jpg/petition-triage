@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · 信访分诊</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: #f5f7fb; color: #172033; }
+    main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 64px; }
+    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
+            padding: 28px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); margin-bottom: 18px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    p { line-height: 1.75; color: #46536a; }
+    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
+    .tag { display: inline-block; border-radius: 999px; padding: 4px 12px; font-size: 13px;
+           background: #eef4ff; color: #2456b6; margin-right: 8px; }
+    .pass { color: #1a7f4b; }
+    .fail { color: #b42318; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e8edf5; padding: 8px 6px; text-align: left;
+             vertical-align: top; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>{{ title }}</h1>
+    <p>
+      <span class="tag">{{ record.report_id }}</span>
+      <span class="tag">{{ record.status }}</span>
+      <span class="tag">门禁 {{ record.gates_passed }}/{{ record.gates_total }}</span>
+      <span class="tag">依据 {{ record.facts.rule_version }}</span>
+    </p>
+    <p>{{ summary }}</p>
+    <p>锚点：{% for anchor in anchors %}<code>{{ anchor }}</code> {% endfor %}</p>
+  </section>
+
+  <section class="card">
+    <h2>分办判定</h2>
+    <table>
+      <thead><tr><th>事项</th><th>承办单位</th><th>结论</th><th>依据</th><th>分办理由</th></tr></thead>
+      <tbody>
+      {% for decision in decisions %}
+      <tr>
+        <td>{{ decision.matter_id }}</td>
+        <td>{{ decision.responsible_unit }}</td>
+        <td>{{ decision.decision }}</td>
+        <td>{{ decision.basis_refs | join('、') }}</td>
+        <td>{{ decision.reason }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>答复要点</h2>
+    <table>
+      <thead><tr><th>事项</th><th>序号</th><th>要点</th><th>依据</th></tr></thead>
+      <tbody>
+      {% for point in points %}
+      <tr>
+        <td>{{ point.matter_id }}</td>
+        <td>{{ point.point_no }}</td>
+        <td>{{ point.text }}</td>
+        <td>{{ point.basis_ref }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>风险预警</h2>
+    <table>
+      <thead><tr><th>等级</th><th>说明</th></tr></thead>
+      <tbody>
+      {% for risk in risks %}
+      <tr><td>{{ risk.level }}</td><td>{{ risk.text }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>门禁明细</h2>
+    <table>
+      <thead><tr><th>编号</th><th>校验项</th><th>结果</th></tr></thead>
+      <tbody>
+      {% for gate in gates %}
+      <tr>
+        <td>{{ gate.check_id }}</td>
+        <td>{{ gate.label }}</td>
+        <td class="{{ 'pass' if gate.passed else 'fail' }}">{{ '通过' if gate.passed else '未通过' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

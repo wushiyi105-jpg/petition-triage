@@ -14,6 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
+    env:
+      PYTHONIOENCODING: utf-8
+      PETITION_TRIAGE_DB: build/ci.sqlite3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,8 +28,123 @@ jobs:
           pip install -e ".[dev]"
       - name: Lint
         run: ruff check .
+      - name: Compile
+        run: python -m compileall -q petition_triage tests scripts
       - name: Test
         run: pytest -q --junitxml=junit.xml
+      - name: Synthetic evidence
+        run: python scripts/ci_evidence.py
+      - name: Verify facts
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert data["counts"] == {
+              "matter_count": 4,
+              "accepted_count": 2,
+              "rejected_count": 1,
+              "transferred_count": 1,
+              "closed_count": 0,
+              "gap_total": 2,
+          }, data["counts"]
+          assert data["urgent_count"] == 1, data["urgent_count"]
+          assert data["material_total"] == 7, data["material_total"]
+          assert data["nearest_deadline"] == "2026-12-13", data["nearest_deadline"]
+          assert data["anchors"] == [
+              "事项 4 项",
+              "受理 2 项",
+              "急件 1 项",
+              "材料缺口 2 份",
+              "最近截止 2026-12-13",
+          ], data["anchors"]
+          print("facts ok", data["report_id"])
+          PY
+      - name: Verify determinism
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert data["deterministic"] is True
+          assert data["report_id"].startswith("PTR-")
+          print("determinism ok")
+          PY
+      - name: Verify gates
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert data["gates"] == {"passed": 28, "total": 28}, data["gates"]
+          assert data["gate_failure"] == ["G1-1", "G1-3"], data["gate_failure"]
+          print("gates ok")
+          PY
+      - name: Verify failure modes
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert data["missing_config"] == "ModelConfigError", data["missing_config"]
+          assert data["http_requests"] >= 2, data["http_requests"]
+          print("failure modes ok")
+          PY
+      - name: Verify report sections
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, ".")
+          from petition_triage.domain import spec
+          report = Path("build/sheet.md").read_text(encoding="utf-8")
+          positions = [report.find(section) for section in spec.REPORT_SECTIONS]
+          assert all(position >= 0 for position in positions), positions
+          assert positions == sorted(positions), positions
+          assert len(spec.REPORT_SECTIONS) == 8
+          print("sections ok")
+          PY
+      - name: Verify package blocks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          package = Path("build/package.txt").read_text(encoding="utf-8")
+          assert package.startswith("package: ")
+          expected = (
+              "counts: matters=4 accepted=2 rejected=1 transferred=1 closed=0 "
+              "gaps=2 urgent=1 materials=7"
+          )
+          assert expected in package, package[-400:]
+          assert "## P-01" in package and "## P-04" in package
+          print("package ok")
+          PY
+      - name: Verify evidence files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("report.md", "package.txt", "summary.json"):
+              path = Path("build/evidence") / name
+              assert path.exists(), name
+              assert path.stat().st_size > 0, name
+          assert Path("build/draft.json").exists()
+          print("evidence ok")
+          PY
+      - name: Verify CLI exit codes
+        run: |
+          set +e
+          python -m petition_triage show PTR-NOPE > /dev/null 2>&1
+          show=$?
+          python -m petition_triage confirm PTR-NOPE > /dev/null 2>&1
+          confirm=$?
+          set -e
+          test "$show" = "7" || (echo "show=$show"; exit 1)
+          test "$confirm" = "7" || (echo "confirm=$confirm"; exit 1)
+          echo "cli exit codes ok"
+      - name: Verify artifact sizes
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert data["report_bytes"] > 6000, data["report_bytes"]
+          assert data["package_bytes"] > 2000, data["package_bytes"]
+          print("sizes ok", data["report_bytes"], data["package_bytes"])
+          PY
       - name: Upload JUnit
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,3 +152,24 @@ jobs:
           name: junit-${{ matrix.python-version }}
           path: junit.xml
           if-no-files-found: warn
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evidence-${{ matrix.python-version }}
+          path: build/
+          if-no-files-found: warn
+      - name: Upload sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet-${{ matrix.python-version }}
+          path: |
+            build/sheet.md
+            build/package.txt
+          if-no-files-found: warn
+      - name: Write summary
+        if: always()
+        run: |
+          echo "### petition-triage" >> "$GITHUB_STEP_SUMMARY"
+          cat build/ci-summary.json >> "$GITHUB_STEP_SUMMARY" || true

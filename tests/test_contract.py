@@ -1,68 +1,78 @@
-"""Stage-A contract tests for petition_triage."""
+"""Contract tests for input validation and the stage-B draft shell."""
 from __future__ import annotations
 
-import json
-from pathlib import Path
-from typing import Any
+import copy
 
-from fastapi.testclient import TestClient
-from typer.testing import CliRunner
+import pytest
 
-from petition_triage.domain.engine import CaseValidationError, build_draft, canonical_digest
-from petition_triage.iface.cli import app
-from petition_triage.iface.web import app as web_app
-
-ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PATH = ROOT / "examples" / "petition-triage-case.json"
-runner = CliRunner()
-client = TestClient(web_app)
+from petition_triage.domain import engine
+from petition_triage.domain import facts as facts_mod
 
 
-def sample() -> dict[str, Any]:
-    return json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
+def test_sample_loads(case):
+    assert case["case_id"]
+    assert len(case["facts"]["matters"]) == 4
 
 
-def test_sample_is_synthetic_and_complete() -> None:
-    case = sample()
-    assert case["case_id"] == "petition-triage-synthetic-001"
-    assert case["facts"]["synthetic"] is True
-    assert case["sources"]
+def test_missing_field_rejected(case):
+    broken = copy.deepcopy(case)
+    broken.pop("as_of")
+    with pytest.raises(facts_mod.CaseValidationError):
+        facts_mod.validate_case(broken)
 
 
-def test_draft_is_model_pending_and_keeps_source_refs() -> None:
-    draft = build_draft(sample())
+def test_bad_as_of_rejected(case):
+    broken = copy.deepcopy(case)
+    broken["as_of"] = "2026/12/11"
+    with pytest.raises(facts_mod.CaseValidationError):
+        facts_mod.validate_case(broken)
+
+
+def test_duplicate_matter_rejected(case):
+    broken = copy.deepcopy(case)
+    broken["facts"]["matters"][1]["matter_id"] = broken["facts"]["matters"][0]["matter_id"]
+    with pytest.raises(facts_mod.CaseValidationError):
+        facts_mod.validate_case(broken)
+
+
+def test_unknown_category_rejected(case):
+    broken = copy.deepcopy(case)
+    broken["facts"]["matters"][0]["category"] = "unknown"
+    with pytest.raises(facts_mod.CaseValidationError):
+        facts_mod.validate_case(broken)
+
+
+def test_expired_document_needs_valid_until(case):
+    broken = copy.deepcopy(case)
+    broken["facts"]["matters"][3]["documents"][1].pop("valid_until")
+    with pytest.raises(facts_mod.CaseValidationError):
+        facts_mod.validate_case(broken)
+
+
+def test_too_many_sources_rejected(case):
+    broken = copy.deepcopy(case)
+    broken["sources"] = [{"name": f"s{index}", "version": "1"} for index in range(7)]
+    with pytest.raises(facts_mod.CaseValidationError):
+        facts_mod.validate_case(broken)
+
+
+def test_draft_is_model_pending(case):
+    draft = engine.build_draft(case)
     assert draft["status"] == "model_pending"
-    assert draft["artifact_kind"] == "分办建议与答复草稿"
-    assert draft["source_refs"]
-    assert len(draft["input_sha256"]) == 64
+    assert draft["schema_version"] == "0.2"
+    assert draft["report_id"].startswith("PTR-")
+    assert draft["hard_fact_summary"]["counts"]["matter_count"] == 4
+    assert draft["matter_ids"] == ["M-01", "M-02", "M-03", "M-04"]
 
 
-def test_missing_sources_is_rejected() -> None:
-    case = sample()
-    case["sources"] = []
-    try:
-        build_draft(case)
-    except CaseValidationError as exc:
-        assert "sources" in str(exc)
-    else:
-        raise AssertionError("empty sources must be rejected")
+def test_report_id_is_deterministic(case):
+    first = engine.build_draft(case)["report_id"]
+    second = engine.build_draft(copy.deepcopy(case))["report_id"]
+    assert first == second
 
 
-def test_digest_is_stable() -> None:
-    case = sample()
-    assert canonical_digest(case) == canonical_digest(sample())
-
-
-def test_cli_writes_draft(tmp_path: Path) -> None:
-    out = tmp_path / "draft.json"
-    result = runner.invoke(app, ["intake", "--input", str(SAMPLE_PATH), "--out", str(out)])
-    assert result.exit_code == 0, result.output
-    assert json.loads(out.read_text(encoding="utf-8"))["status"] == "model_pending"
-
-
-def test_web_intake_rejects_empty_sources() -> None:
-    case = sample()
-    case["sources"] = []
-    response = client.post("/intake", json=case)
-    assert response.status_code == 422
-    assert "sources" in response.json()["detail"]
+def test_report_id_changes_with_facts(case):
+    first = engine.build_draft(case)["report_id"]
+    changed = copy.deepcopy(case)
+    changed["facts"]["petitioner"]["headcount"] = 3
+    assert engine.build_draft(changed)["report_id"] != first

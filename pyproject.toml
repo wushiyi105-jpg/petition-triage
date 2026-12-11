@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "petition_triage"
-version = "0.1.0"
-description = "信访分诊：政务工单分流"
+version = "0.2.0"
+description = "信访分诊：程序定分办与时限，模型写理由与答复要点"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

@@ -1,39 +1,116 @@
 {
-  "case_id": "petition-triage-synthetic-001",
-  "title": "信访分诊",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "case_id": "petition-triage-2026-0007",
+  "title": "巴东县某小区物业与欠薪等四项诉求分诊",
+  "context": "虚构合成案例，用于阶段 B 端到端验证；人名、楼盘与单位为示例，不代表真实信访记录。",
+  "as_of": "2026-12-11",
   "facts": {
-    "synthetic": true,
-    "scenario": "合成样例：信访分诊；仅用于建仓与契约测试，不代表真实业务记录",
-    "applicant": {
-      "region": "示例地区",
-      "status": "合成条件"
+    "region": {
+      "province": "湖北省",
+      "city": "恩施州",
+      "county": "巴东县",
+      "level": "county"
     },
-    "policy_refs": [
+    "petitioner": {
+      "name": "张某",
+      "headcount": 12,
+      "channel": "集体访",
+      "first_time": true,
+      "prior_reply": "none"
+    },
+    "matters": [
       {
-        "name": "合成政策",
-        "version": "2026-12-10"
+        "matter_id": "M-01",
+        "category": "property",
+        "summary": "某小区电梯停运两周，物业同时上调物业费，业主集体要求恢复运行并说明收费依据。",
+        "received_date": "2026-12-05",
+        "urgent_flag": true,
+        "escalated": false,
+        "legal_dispute": false,
+        "documents": [
+          {
+            "doc_id": "DOC-01",
+            "name": "身份证明",
+            "state": "provided"
+          },
+          {
+            "doc_id": "DOC-02",
+            "name": "房产或租赁证明",
+            "state": "provided"
+          }
+        ],
+        "headcount": 12
+      },
+      {
+        "matter_id": "M-02",
+        "category": "labor",
+        "summary": "某建筑工地拖欠 8 名工人三个月工资，工人要求责令支付并补缴社保。",
+        "received_date": "2026-12-01",
+        "urgent_flag": false,
+        "escalated": false,
+        "legal_dispute": false,
+        "documents": [
+          {
+            "doc_id": "DOC-03",
+            "name": "身份证明",
+            "state": "provided"
+          }
+        ],
+        "headcount": 1
+      },
+      {
+        "matter_id": "M-03",
+        "category": "legal",
+        "summary": "信访人对县法院民事判决不服，要求政府撤销判决并重新处理。",
+        "received_date": "2026-12-02",
+        "urgent_flag": false,
+        "escalated": false,
+        "legal_dispute": true,
+        "documents": [
+          {
+            "doc_id": "DOC-04",
+            "name": "身份证明",
+            "state": "provided"
+          }
+        ],
+        "headcount": 1
+      },
+      {
+        "matter_id": "M-04",
+        "category": "education",
+        "summary": "家长越级反映某小学违规收取课后服务费，要求市级教育部门直接查处。",
+        "received_date": "2026-12-08",
+        "urgent_flag": false,
+        "escalated": true,
+        "legal_dispute": false,
+        "documents": [
+          {
+            "doc_id": "DOC-05",
+            "name": "身份证明",
+            "state": "provided"
+          },
+          {
+            "doc_id": "DOC-06",
+            "name": "学籍或就读证明",
+            "state": "expired",
+            "valid_until": "2026-09-30"
+          }
+        ],
+        "headcount": 1
       }
-    ],
-    "petition": {
-      "matter": "合成事项",
-      "history": []
-    },
-    "invoice": {
-      "number": "SYN-INV-001",
-      "amount": 320.0,
-      "currency": "CNY"
-    },
-    "matter": "合成办理事项"
+    ]
   },
   "sources": [
     {
-      "name": "信访分诊合成样例",
-      "version": "2026-12-10",
-      "note": "synthetic fixture"
+      "name": "信访工作条例",
+      "version": "2022-05-01"
+    },
+    {
+      "name": "湖北省信访事项办理规程",
+      "version": "2026-01"
+    },
+    {
+      "name": "巴东县信访事项分流清单",
+      "version": "2026-11"
     }
-  ],
-  "user_preferences": [
-    "待阶段 B 由用户输入补充"
   ]
 }

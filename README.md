@@ -1,60 +1,113 @@
-# 信访分诊
+# 信访分诊（petition-triage）
 
-政务工单分流。本仓从「政务/民生」场景的独立任务出发，不做通用聊天壳。
+信访事项分诊：把一批信访诉求按事项语义与信访工作规则落到**承办单位、办理时限与材料缺口**，并产出可执行的答复要点。
 
-## 当前阶段
+本仓是 `next40-20261210` 批次第 38 个独立项目，不做通用聊天壳。
 
-阶段 A：原创骨架已建立。运行时模型核心路径尚未实现，正式结果不得由规则假装完成。当前 CLI/Web 只提供输入校验、硬事实摘要与 `model_pending` 草稿壳，后续阶段 B 才补齐真实模型调用、确认保存和导出。
+## 阶段
+
+阶段 B：运行时模型真实参与核心任务，程序负责所有硬判定。
+
+- 程序算：受理结论（受理转办 / 不予受理 / 越级转送 / 重复访不再受理）、承办单位、依据条款、受理与办理时限、急件判定、材料缺口。
+- 模型写：每个事项的分办理由、答复要点、风险预警与总摘要，必须回显程序判定，28 项门禁逐项校验。
+- 无模型、超时、非法输出、门禁不过一律显式失败，不落库。
 
 ## 核心模型任务
 
 > 结合事项语义选择分办去向并生成有依据答复要点
 
-正式产物：分办建议与答复草稿
-
-模型负责语义判断、证据选择、归因、分办或生成内容；金额、比率、阈值、资格等硬条件由程序先算，模型不得改写。无模型、超时、非法输出或未知引用时保留输入和失败状态，不伪造成功。
-
-## 硬事实与来源
-
-信访分类码+归口规则 分流。样例为合成数据，只用于契约测试，不代表实时数据库；正式使用须标注地区、生效日期、版本和来源。
+正式产物：分办建议与答复草稿（Markdown 报告 + 机器可读分诊包）。
 
 ## 快速开始
 
 ```bash
-python -m venv .venv
-. .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m petition_triage intake --input examples/petition-triage-case.json --out draft.json
-uvicorn petition_triage.iface.web:app --reload
+export PETITION_TRIAGE_MODEL_BASE_URL=https://api.example.com/v1
+export PETITION_TRIAGE_MODEL_API_KEY=...
+export PETITION_TRIAGE_MODEL_NAME=...
+python -m petition_triage intake examples/petition-triage-case.json --out build/draft.json
+python -m petition_triage run examples/petition-triage-case.json
+python -m petition_triage show PTR-XXXXXXXXXXXX
 ```
 
-- CLI 独立读取 JSON 输入，写出 `model_pending` 草稿，并对缺失字段返回退出码 2。
-- Web 提供 `GET /`、`POST /intake` 与 `GET /healthz`，返回同一领域草稿结构。
-- `python -m petition_triage doctor` 检查包版本和样例可读性。
+## 硬事实口径
 
-## 输入样例
+| 判定 | 口径 | 依据 |
+| --- | --- | --- |
+| 涉法涉诉 | 事项类别为涉法涉诉或标记 `legal_dispute` → 不予受理，引导司法途径 | R-SCOPE-01 |
+| 重复访 | 非首次且此前已书面答复 → 不再受理，告知复查复核 | R-DUP-01 |
+| 越级访 | `escalated=true` → 转送市级对应部门，5 日内转送 | R-JUR-01 |
+| 常规办理 | 县级受理，15 日内告知受理、60 日内办结 | R-TIME-01 |
+| 急件 | `urgent_flag` 或该事项 `headcount ≥ 5` → 30 日内办结 | R-TIME-02 / R-URG-01 |
+| 材料缺口 | 按类别核定必需材料，缺失记 `absent`，提供但有效期早于基准日记 `expired` | R-MAT-01 |
 
-`examples/petition-triage-case.json` 为合成契约样例，结构包含 `case_id`、`title`、`context`、`facts`、`sources`。请勿把它当作真实业务记录。
+判定优先级：涉法涉诉 → 重复访 → 越级 → 常规受理，先命中先定态。
+
+## CLI
+
+| 命令 | 用途 |
+| --- | --- |
+| `intake` | 只做输入校验与程序预判，不调模型 |
+| `run` | 调模型 + 跑 28 门禁 + 落库（可 `--out` 导出记录） |
+| `show` / `export` | 打印报告；`--format md\|txt\|json` |
+| `revise` | 只允许改 `reasons`（按事项）与 `summary`，改后重跑门禁 |
+| `confirm` | 校验证明哈希后锁定 |
+| `history` / `doctor` | 审计轨迹；版本、库、样例、模型配置检查 |
+
+退出码：`2` 输入 / `3` 模型未配置 / `4` 超时 / `5` 输出不合规 / `6` 编辑被拒 / `7` 报告不存在 / `8` 已确认 / `9` 门禁未过 / `10` HTTP 失败。
+
+## Web
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/` | 首页：报告数、已确认数、累计门禁、最近清单 |
+| POST | `/intake` | 程序预判草稿 |
+| GET/POST | `/reports` | 最近记录 / 生成报告 |
+| GET | `/reports/{id}` | 记录 JSON（payload + 门禁） |
+| GET | `/page?report_id=` | 报告页 |
+| GET | `/package/{id}` | 分诊包纯文本 |
+| GET | `/matters/{id}` | 事项判定明细 |
+| POST | `/edits` | 改理由或摘要 |
+| POST | `/confirm` | 确认锁定 |
+| GET | `/sample` | 样例案件 |
+| GET | `/healthz` | 健康检查 |
+
+## 配置
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `PETITION_TRIAGE_MODEL_BASE_URL` | 是 | OpenAI 兼容基址，不含 `/chat/completions` |
+| `PETITION_TRIAGE_MODEL_API_KEY` | 是 | 运行时密钥，禁止入库入仓 |
+| `PETITION_TRIAGE_MODEL_NAME` | 是 | 模型名 |
+| `PETITION_TRIAGE_MODEL_TIMEOUT` | 否 | 秒，默认 45 |
+| `PETITION_TRIAGE_DB` | 否 | SQLite 路径，默认 `build/petition-triage.sqlite3` |
+| `PETITION_TRIAGE_SYNTHETIC_EVIDENCE` | 否 | 设置后把报告、分诊包、摘要写到该目录 |
+
+## 门禁（28 项）
+
+- G1 事实回显（5）：计数六项、结论文数、受理/不予受理、缺口、转送与不再受理。
+- G2 分办结论（5）：覆盖与去重、顺序、取值合法、承办单位一致、依据条款一致。
+- G3 理由（4）：长度 30–140、点明单位或依据、无承诺性用语、数字在白名单内。
+- G4 答复要点（5）：3–6 条、每个受理事项至少一条、编号连续、含动作词且引用条款、长度 20–120。
+- G5 风险（4）：2–4 条、等级合法、长度 12–90、急件必须提示时限压缩。
+- G6 摘要（3）：长度 120–400、含五项锚点、无禁用词且数字在白名单内。
+- G7 结构（2）：八节齐全有序、分办表与缺口表行数匹配。
+
+## 样例实算
+
+`examples/petition-triage-case.json`：4 个事项 → 受理 2（物业急件、欠薪）、不予受理 1（涉法涉诉）、越级转送 1（教育）。
+
+- 事项 4 项、受理 2 项、急件 1 项、材料缺口 2 份、最近截止 2026-12-13
+- 缺口：`劳动合同或工资凭证` 未提供；`学籍或就读证明` 已过期（2026-09-30）
+- 办理截止：急件 2027-01-04、常规 2027-01-30、转送 2026-12-13
+- 28/28 门禁通过，报告 8149 字节，分诊包 2788 字节
 
 ## 目录
 
-```text
-petition_triage/
-  domain/       输入校验与草稿壳
-  iface/        Typer CLI / FastAPI Web
-  templates/    Web 首页
-examples/       合成输入
-docs/           商用标准、AI 能力边界、构建状态
-tests/          契约测试
 ```
-
-## 开发边界
-
-- Python 3.10+；依赖用途与运行/开发区分见 `pyproject.toml`。
-- 不在仓库内提交真实 Key；`.env.example` 仅列变量名。
-- 阶段 B 起用合成 OpenAI 兼容 HTTP 端点跑通真实模型路径，真实模型效果另行记录。
-- 商用标准全文见 `docs/PRODUCT_STANDARD.md`，能力边界见 `docs/AI_CAPABILITIES.md`。
-
-## 作者
-
-小米 · GitHub @wushiyi105-jpg · 17612850106
+petition_triage/domain/   spec / facts / model / gate / render / store / engine
+petition_triage/iface/    cli.py web.py
+petition_triage/templates index.html card.html
+tests/                    contract / facts / model / gate / flows + 合成模型桩
+scripts/ci_evidence.py    确定性、门禁失败、未配置三类证据
+```

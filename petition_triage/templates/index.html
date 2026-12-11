@@ -7,31 +7,57 @@
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
            background: #f5f7fb; color: #172033; }
-    main { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
     .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
             padding: 28px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
     .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
            padding: 6px 12px; font-size: 13px; }
     h1 { margin: 16px 0 8px; font-size: 32px; }
+    h2 { margin: 28px 0 10px; font-size: 18px; }
     p { line-height: 1.75; color: #46536a; }
     code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
-    .grid { display: grid; gap: 14px; margin-top: 24px; }
-    .item { border-top: 1px solid #e8edf5; padding-top: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+    .stat { border: 1px solid #e4eaf4; border-radius: 14px; padding: 16px; }
+    .stat b { display: block; font-size: 26px; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #e8edf5; padding: 8px 6px; text-align: left; }
   </style>
 </head>
 <body>
 <main>
   <section class="card">
-    <span class="tag">A · 原创骨架，模型路径待实现</span>
+    <span class="tag">B · 程序定分办，模型写理由</span>
     <h1>信访分诊</h1>
-    <p>政务工单分流。</p>
-    <div class="grid">
-      <div class="item"><strong>核心模型任务</strong><p>结合事项语义选择分办去向并生成有依据答复要点</p></div>
-      <div class="item"><strong>正式产物</strong><p>分办建议与答复草稿</p></div>
-      <div class="item"><strong>当前接口</strong>
-        <p><code>POST /intake</code> 输入案例 JSON，返回 <code>model_pending</code> 草稿；
-        CLI 使用 <code>python -m petition_triage intake</code>。</p></div>
+    <p>{{ difference }}。规则版本 <code>{{ rule_version }}</code>，门禁 {{ gates_total }} 项。</p>
+    <div class="stats">
+      <div class="stat">报告数<b>{{ counts.reports }}</b></div>
+      <div class="stat">已确认<b>{{ counts.confirmed }}</b></div>
+      <div class="stat">累计通过门禁<b>{{ counts.gates_passed }}</b></div>
     </div>
+    <h2>最近分诊</h2>
+    <table>
+      <thead>
+      <tr><th>报告</th><th>事项</th><th>受理</th><th>缺口</th><th>门禁</th><th>状态</th></tr>
+      </thead>
+      <tbody>
+      {% for item in recent %}
+      <tr>
+        <td><a href="/page?report_id={{ item.report_id }}">{{ item.report_id }}</a></td>
+        <td>{{ item.matter_count }}</td>
+        <td>{{ item.accepted_count }}</td>
+        <td>{{ item.gap_total }}</td>
+        <td>{{ item.gates_passed }}/{{ item.gates_total }}</td>
+        <td>{{ item.status }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">暂无记录，先 <code>POST /reports</code> 或 CLI <code>run</code>。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <h2>接口</h2>
+    <p><code>POST /intake</code> 程序预判；<code>POST /reports</code> 调模型并跑门禁；
+      <code>GET /page?report_id=</code> 报告页；<code>GET /package/{id}</code> 分诊包；
+      <code>POST /edits</code> 改理由；<code>POST /confirm</code> 确认。</p>
   </section>
 </main>
 </body>
