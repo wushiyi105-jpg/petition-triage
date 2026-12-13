@@ -291,6 +291,9 @@ def compute_facts(case: dict, items: list[dict] | None = None) -> dict:
                 "doc_id": document["doc_id"],
                 "name": document["name"],
                 "state": document["state"],
+                "state_label": spec.DOCUMENT_LABELS[document["state"]],
+                "valid_until": document.get("valid_until"),
+                "issued_by": document.get("issued_by", ""),
                 "matter_id": matter["matter_id"],
             }
             for matter in case["facts"]["matters"]
@@ -298,6 +301,21 @@ def compute_facts(case: dict, items: list[dict] | None = None) -> dict:
         ],
         "sources": sources,
         "rule_version": spec.RULE_VERSION,
+    }
+
+
+def full_facts(case: dict[str, Any]) -> dict[str, Any]:
+    """Program facts plus the case context needed by the read-only tools."""
+    items = [evaluate_matter(case, matter) for matter in case["facts"]["matters"]]
+    facts = compute_facts(case, items)
+    return {
+        **facts,
+        "case": case,
+        "case_id": case["case_id"].strip(),
+        "title": case["title"].strip(),
+        "as_of": case["as_of"],
+        "region": case["facts"]["region"],
+        "petitioner": case["facts"]["petitioner"],
     }
 
 

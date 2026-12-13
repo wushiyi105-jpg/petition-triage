@@ -59,7 +59,7 @@ def test_too_many_sources_rejected(case):
 def test_draft_is_model_pending(case):
     draft = engine.build_draft(case)
     assert draft["status"] == "model_pending"
-    assert draft["schema_version"] == "0.2"
+    assert draft["schema_version"] == "0.3"
     assert draft["report_id"].startswith("PTR-")
     assert draft["hard_fact_summary"]["counts"]["matter_count"] == 4
     assert draft["matter_ids"] == ["M-01", "M-02", "M-03", "M-04"]

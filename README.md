@@ -6,10 +6,12 @@
 
 ## 阶段
 
-阶段 B：运行时模型真实参与核心任务，程序负责所有硬判定。
+阶段 C：运行时模型真实参与核心任务，程序负责所有硬判定；Agent 先查只读工具，再交六字段终稿。当前版本 0.3.0（阶段 B 基线 0.2.0）。
 
 - 程序算：受理结论（受理转办 / 不予受理 / 越级转送 / 重复访不再受理）、承办单位、依据条款、受理与办理时限、急件判定、材料缺口。
+- Agent 取证：七个只读工具（`triage_overview`、`matter_detail`、`document_detail`、`deadline_detail`、`gap_detail`、`rule_detail`、`triage_candidates`），最多 5 步，final 前至少两个不同工具。
 - 模型写：每个事项的分办理由、答复要点、风险预警与总摘要，必须回显程序判定，28 项门禁逐项校验。
+- 确认重放：重新计算每个工具 observation 的 sha256、计划与终稿摘要；任一项不一致即拒绝。
 - 无模型、超时、非法输出、门禁不过一律显式失败，不落库。
 
 ## 核心模型任务
@@ -58,17 +60,26 @@ python -m petition_triage show PTR-XXXXXXXXXXXX
 
 ## Web
 
+八个页面：`/`、`/workbench`、`/reports/page`、`/intake/page`、`/agent/page`、`/page?report_id=`、`/settings/page`、`/about`。
+
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/` | 首页：报告数、已确认数、累计门禁、最近清单 |
 | POST | `/intake` | 程序预判草稿 |
 | GET/POST | `/reports` | 最近记录 / 生成报告 |
-| GET | `/reports/{id}` | 记录 JSON（payload + 门禁） |
+| GET | `/reports/page` | 报告台账页 |
+| GET | `/reports/{id}` | 记录 JSON（payload + 门禁 + Agent 计划） |
 | GET | `/page?report_id=` | 报告页 |
 | GET | `/package/{id}` | 分诊包纯文本 |
 | GET | `/matters/{id}` | 事项判定明细 |
 | POST | `/edits` | 改理由或摘要 |
-| POST | `/confirm` | 确认锁定 |
+| POST | `/confirm` | 确认锁定（阶段 B 路径） |
+| POST | `/agent/run` | 运行 Agent，落 Agent 记录 |
+| GET | `/api/agent` | Agent 状态、工具数、最近记录 |
+| POST | `/agent/confirm` | 重放工具与摘要后确认 |
+| GET | `/runs` | 运行统计与最近记录 |
+| GET/POST/DELETE | `/settings` | BYOK 读取 / 保存 / 清空 |
+| POST | `/settings/probe` | 测试连通，一条最小请求 |
 | GET | `/sample` | 样例案件 |
 | GET | `/healthz` | 健康检查 |
 
@@ -106,10 +117,13 @@ python -m petition_triage show PTR-XXXXXXXXXXXX
 
 ```
 petition_triage/domain/   spec / facts / model / gate / render / store / engine
+                        tools / plan / agent / ai_settings
 petition_triage/iface/    cli.py web.py
-petition_triage/templates index.html card.html
-tests/                    contract / facts / model / gate / flows + 合成模型桩
+petition_triage/templates base + 8 页
+tests/                    contract / facts / model / gate / flows / agent_stagec + 合成模型桩
 scripts/ci_evidence.py    确定性、门禁失败、未配置三类证据
+scripts/agent_evidence.py Agent 4 步 3 工具、确认 v2、篡改链路共 8 次 HTTP
+scripts/seed_ui.py        截图用本地库（一条 confirmed v2 Agent 记录 + demo BYOK）
 ```
 
-Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com
+作者：shiyi · GitHub @wushiyi105-jpg

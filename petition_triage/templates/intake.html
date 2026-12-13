@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}事项录入{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.25fr .85fr">
+  <div>
+    <span class="pill">录入 · 先事实后判断</span>
+    <h2>把事项写清，<em>程序才好分</em></h2>
+    <p>每条事项至少包含类别、诉求、收件日、承办单位、依据与材料状态。程序按九条规则算受理、管辖、时限与缺口；缺字段会被 422 拒绝。</p>
+    <div class="actions">
+      <a class="btn primary" href="/agent/page">用样例运行</a>
+      <a class="btn ghost" href="/reports/page">看已有报告</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">当前样例</div>
+    <div class="big">{{ sample_id }}</div>
+    <p style="margin:4px 0 14px">四事项样例，覆盖受理、不予受理、越级转送三种结论。</p>
+    <div class="kpi"><span>4 事项</span><span>9 条规则</span><span>28 门禁</span><span>六字段输出</span></div>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <div class="section" style="margin-top:0"><h3>请求样例</h3><p>POST /intake</p></div>
+    <textarea style="min-height:360px" class="mono" readonly>{{ sample }}</textarea>
+  </div>
+  <div class="panel soft">
+    <div class="section" style="margin-top:0"><h3>录入口径</h3><p>不可省略</p></div>
+    <div class="list">
+      <div class="row"><div class="main"><b>事项标识</b><small>matter_id 唯一，M-01 起</small></div><span class="tag ok">必填</span></div>
+      <div class="row"><div class="main"><b>收件日与类别</b><small>决定 15/60/30 日时限</small></div><span class="tag ok">必填</span></div>
+      <div class="row"><div class="main"><b>材料状态</b><small>provided / absent / expired</small></div><span class="tag wait">影响缺口</span></div>
+      <div class="row"><div class="main"><b>依据编号</b><small>只能引用九条内置规则</small></div><span class="tag">白名单</span></div>
+    </div>
+    <div class="note" style="margin-top:12px">录入只生成 draft；真正跑模型走 POST /reports 或 /agent/run。</div>
+  </div>
+</section>
+{% endblock %}

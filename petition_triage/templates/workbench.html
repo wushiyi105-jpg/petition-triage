@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}工作台{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">Workbench</span>
+    <h2>把信访分诊拆成<em>可核查</em>的四步</h2>
+    <p>录入事项、材料与承办单位后，程序先算受理、管辖、时限与材料缺口；模型只负责把结论讲清楚。每条结论都能追溯到输入、计划与终稿。</p>
+    <div class="actions">
+      <a class="btn primary" href="/intake/page">开始录入</a>
+      <a class="btn ghost" href="/agent/page">直接跑 Agent</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">执行顺序</div>
+    <div class="list" style="margin-top:12px">
+      <div class="row"><div class="main"><b>1. 算程序结论</b><small>4 事项 · 九条规则逐条比对</small></div><span class="tag ok">程序</span></div>
+      <div class="row"><div class="main"><b>2. 算时限与缺口</b><small>受理期、答复期、材料状态</small></div><span class="tag ok">程序</span></div>
+      <div class="row"><div class="main"><b>3. 写分办理由</b><small>逐条理由、答复要点、风险预警</small></div><span class="tag wait">模型</span></div>
+      <div class="row"><div class="main"><b>4. 门禁与确认</b><small>28 项门禁，失败即退回</small></div><span class="tag">程序</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <div class="eyebrow">事项与材料基线</div>
+    <h3 style="margin:8px 0 10px">先看硬事实</h3>
+    {% if facts %}
+    <table>
+      <tbody>
+        <tr><td>地区</td><td>{{ facts['region']['province'] }} · {{ facts['region']['city'] }} · {{ facts['region']['county'] }}</td></tr>
+        <tr><td>信访人</td><td>{{ facts['petitioner']['name'] }} · {{ facts['petitioner']['headcount'] }} 人</td></tr>
+        <tr><td>事项</td><td>{{ facts['counts']['matter_count'] }} 条：受理 {{ facts['counts']['accepted'] }} / 不予 {{ facts['counts']['rejected'] }} / 转送 {{ facts['counts']['transferred'] }} / 不再受理 {{ facts['counts']['closed'] }}</td></tr>
+        <tr><td>急件</td><td>{{ facts['urgent_count'] }} 件 · 材料 {{ facts['material_total'] }} 条</td></tr>
+        <tr><td>缺口</td><td>{{ facts['counts']['gap_total'] }} 项 · 逾期 {{ facts['overdue_count'] }} 项</td></tr>
+        <tr><td>最近截止</td><td>{{ facts['nearest_deadline'] }}</td></tr>
+        <tr><td>规则版本</td><td>{{ facts['rule_version'] }} · 28 项门禁</td></tr>
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">尚未读取样例。</div>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <div class="eyebrow">程序判定</div>
+    <h3 style="margin:8px 0 10px">四种结论，互不替代</h3>
+    <div class="list">
+      <div class="row"><div class="main"><b>受理</b><small>管辖、时限、材料均符合</small></div><span class="tag ok">2</span></div>
+      <div class="row"><div class="main"><b>不予受理</b><small>法定条件未满足</small></div><span class="tag wait">1</span></div>
+      <div class="row"><div class="main"><b>越级转送</b><small>属地或层级不匹配</small></div><span class="tag">1</span></div>
+      <div class="row"><div class="main"><b>不再受理</b><small>重复或已终结</small></div><span class="tag">0</span></div>
+    </div>
+    <div class="note" style="margin-top:12px">分办结论、承办单位、依据与时限由程序算；模型不得新增、合并或改写。</div>
+  </div>
+</section>
+
+<section class="section"><h3>证据链</h3><p>每一步都能追溯到输入、计划与终稿</p></section>
+<section class="panel soft">
+  <div class="grid3">
+    <div><span class="kpi"><span>输入摘要</span></span><p class="mono" style="margin:8px 0">sha256 · 事项 + 材料 + 承办单位</p><div class="bar"><i style="width:100%"></i></div></div>
+    <div><span class="kpi"><span>计划摘要</span></span><p class="mono" style="margin:8px 0">sha256 · 工具调用轨迹</p><div class="bar"><i style="width:82%"></i></div></div>
+    <div><span class="kpi"><span>终稿摘要</span></span><p class="mono" style="margin:8px 0">sha256 · 六字段输出</p><div class="bar"><i style="width:100%"></i></div></div>
+  </div>
+</section>
+{% endblock %}

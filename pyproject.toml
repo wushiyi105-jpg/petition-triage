@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "petition_triage"
-version = "0.2.0"
+version = "0.3.0"
 description = "信访分诊：程序定分办与时限，模型写理由与答复要点"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Anastasia Wells", email = "VictoriaParrett@outlook.com" }]
+authors = [{ name = "shiyi" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",

@@ -4,7 +4,7 @@
 
 ## Stage
 
-Stage A: original repository skeleton. The runtime model path is not implemented yet. The CLI and Web entry points currently validate input, summarize deterministic facts, and emit a `model_pending` draft only. Stage B will add the real model call, confirmation, persistence, and export.
+Stage C: program computes every hard decision; the runtime model writes reasons and reply points. The Agent queries seven read-only tools first (overview, matter, document, deadline, gap, rule, candidates), allows at most five steps, and requires two distinct tools before a final answer. Confirmation replays every observation hash plus the plan and final digests; any mismatch is rejected. Stage B baseline was 0.2.0; this release is 0.3.0.
 
 ## Core model task
 
@@ -12,7 +12,7 @@ Stage A: original repository skeleton. The runtime model path is not implemented
 
 Formal artifact: 分办建议与答复草稿
 
-The model performs semantic judgement, evidence selection, attribution, routing, or generation. Amounts, ratios, thresholds, and eligibility are computed by code first and cannot be rewritten by the model. Missing model configuration, timeouts, invalid output, and unknown references keep an explicit failure state; they never fabricate success.
+The model performs semantic judgement and drafting. Amounts, ratios, thresholds, deadlines, routing outcomes and eligibility are computed by code first and cannot be rewritten by the model. Missing model configuration, timeouts, invalid output, and unknown references keep an explicit failure state; they never fabricate success.
 
 ## Quick start
 
@@ -20,10 +20,10 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m petition_triage intake --input examples/petition-triage-case.json --out draft.json
+python -m petition_triage intake examples/petition-triage-case.json --out draft.json
 uvicorn petition_triage.iface.web:app --reload
 ```
 
 ## Author
 
-Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com
+shiyi · GitHub @wushiyi105-jpg

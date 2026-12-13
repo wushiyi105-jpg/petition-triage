@@ -10,6 +10,11 @@ from typing import Any
 
 from . import spec
 
+ENV_BASE_URL = "PETITION_TRIAGE_MODEL_BASE_URL"
+ENV_API_KEY = "PETITION_TRIAGE_MODEL_API_KEY"
+ENV_MODEL = "PETITION_TRIAGE_MODEL_NAME"
+ENV_TIMEOUT = "PETITION_TRIAGE_MODEL_TIMEOUT"
+
 
 class ModelConfigError(RuntimeError):
     """Raised when the runtime model endpoint is not configured."""
@@ -188,19 +193,22 @@ class HttpTransport:
         name: str | None = None,
         timeout: float | None = None,
     ) -> None:
-        self.base_url = (base_url or os.environ.get("PETITION_TRIAGE_MODEL_BASE_URL", "")).strip()
-        self.api_key = (api_key or os.environ.get("PETITION_TRIAGE_MODEL_API_KEY", "")).strip()
-        self.name = (name or os.environ.get("PETITION_TRIAGE_MODEL_NAME", "")).strip()
-        raw_timeout = timeout or os.environ.get("PETITION_TRIAGE_MODEL_TIMEOUT", "").strip()
+        self.base_url = (base_url or os.environ.get(ENV_BASE_URL, "")).strip()
+        self.api_key = (api_key or os.environ.get(ENV_API_KEY, "")).strip()
+        self.name = (name or os.environ.get(ENV_MODEL, "")).strip()
+        raw_timeout = timeout or os.environ.get(ENV_TIMEOUT, "").strip()
         self.timeout = float(raw_timeout) if raw_timeout else 45.0
         if not self.base_url or not self.api_key or not self.name:
             raise ModelConfigError(
-                "configure PETITION_TRIAGE_MODEL_BASE_URL, PETITION_TRIAGE_MODEL_API_KEY "
-                "and PETITION_TRIAGE_MODEL_NAME"
+                f"configure {ENV_BASE_URL}, {ENV_API_KEY} and {ENV_MODEL}"
             )
         if self.timeout <= 0:
-            raise ModelConfigError("PETITION_TRIAGE_MODEL_TIMEOUT must be positive")
+            raise ModelConfigError(f"{ENV_TIMEOUT} must be positive")
         self.requests = 0
+
+    @property
+    def requests_made(self) -> int:
+        return self.requests
 
     def complete(self, messages: list[dict[str, str]]) -> str:
         payload = {
@@ -248,3 +256,15 @@ def call_model(payload: dict, transport: Any | None = None) -> tuple[dict, Any]:
     transport = transport or HttpTransport()
     content = transport.complete(build_messages(payload))
     return parse_output(content), transport
+
+
+def probe_model(transport: Any | None = None) -> dict[str, Any]:
+    """One minimal request used by the BYOK connectivity check."""
+    transport = transport or HttpTransport()
+    messages = [
+        {"role": "system", "content": "只回复 OK"},
+        {"role": "user", "content": "OK"},
+    ]
+    content = transport.complete(messages)
+    requests = getattr(transport, "requests_made", getattr(transport, "requests", 1))
+    return {"status": "ok", "detail": content[:80], "requests": requests}

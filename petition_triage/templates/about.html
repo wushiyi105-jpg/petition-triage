@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}边界与说明{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.2fr .9fr">
+  <div>
+    <span class="pill">边界 · 不替代人工</span>
+    <h2>程序定分办，<em>模型只写文书</em></h2>
+    <p>信访分诊台把可计算的分办结论、承办单位、依据与时限交给程序；模型只负责写分办理由与答复要点。确认前必须通过 28 项门禁，任何一项失败即退回。</p>
+    <div class="actions">
+      <a class="btn primary" href="/agent/page">运行样例</a>
+      <a class="btn ghost" href="/settings/page">配置模型</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">版本口径</div>
+    <div class="list">
+      <div class="row"><div class="main"><b>应用版本</b><small>v{{ version }}</small></div><span class="tag">0.3.0</span></div>
+      <div class="row"><div class="main"><b>规则版本</b><small>{{ rule_version }}</small></div><span class="tag">九条规则</span></div>
+      <div class="row"><div class="main"><b>数据契约</b><small>schema {{ schema_version }}</small></div><span class="tag">六字段</span></div>
+      <div class="row"><div class="main"><b>门禁总数</b><small>{{ gates_total }} 项</small></div><span class="tag ok">全通过才落库</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid3">
+  <div class="panel">
+    <div class="eyebrow">程序负责</div>
+    <h3 style="margin:8px 0 10px">硬结论</h3>
+    <div class="list">
+      <div class="row"><div class="main"><b>分办结论</b><small>受理 / 不予 / 转送 / 不再受理</small></div></div>
+      <div class="row"><div class="main"><b>承办单位</b><small>按类别与层级映射</small></div></div>
+      <div class="row"><div class="main"><b>时限与缺口</b><small>15/60/30 日与材料状态</small></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">模型负责</div>
+    <h3 style="margin:8px 0 10px">可读表达</h3>
+    <div class="list">
+      <div class="row"><div class="main"><b>分办理由</b><small>逐事项、有依据编号</small></div></div>
+      <div class="row"><div class="main"><b>答复要点</b><small>可执行、不承诺结果</small></div></div>
+      <div class="row"><div class="main"><b>风险预警</b><small>急件、逾期、材料缺口</small></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">不做的事</div>
+    <h3 style="margin:8px 0 10px">明确边界</h3>
+    <div class="list">
+      <div class="row"><div class="main"><b>不替代人工决定</b><small>确认仍是人的动作</small></div><span class="tag danger">边界</span></div>
+      <div class="row"><div class="main"><b>不写法律结论</b><small>只写程序分办与答复草稿</small></div><span class="tag danger">边界</span></div>
+      <div class="row"><div class="main"><b>不读取真实个人信息</b><small>样例均为合成数据</small></div><span class="tag ok">安全</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section"><h3>产物</h3><p>一份报告 + 一个分诊包</p></section>
+<section class="panel soft">
+  <div class="grid2">
+    <div><span class="kpi"><span>报告</span></span><p class="mono">Markdown · 分办表 + 答复要点 + 风险 + 门禁明细</p></div>
+    <div><span class="kpi"><span>分诊包</span></span><p class="mono">{{ artifact }} · 可下载纯文本</p></div>
+  </div>
+  <div class="note" style="margin-top:14px">模型任务：{{ model_task }}。</div>
+</section>
+{% endblock %}

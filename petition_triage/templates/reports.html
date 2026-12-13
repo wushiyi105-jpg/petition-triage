@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}报告台账{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.3fr .8fr">
+  <div>
+    <span class="pill">报告台账 · 可追溯</span>
+    <h2>每份分诊，<em>都留证据链</em></h2>
+    <p>报告、分诊包、门禁明细、Agent 计划与摘要一起落库；刷新页面仍能回到同一份终稿。确认后的版本不再改动。</p>
+    <div class="actions">
+      <a class="btn primary" href="/agent/page">运行 Agent</a>
+      <a class="btn ghost" href="/intake/page">录入新事项</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">台账概览</div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><span>报告</span><b>{{ counts['reports'] }}</b></div>
+      <div class="stat"><span>已确认</span><b>{{ counts['confirmed'] }}</b></div>
+      <div class="stat"><span>门禁项</span><b>{{ counts['gates_passed'] }}</b></div>
+      <div class="stat"><span>规则版本</span><b style="font-size:16px">2026.1</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="section"><h3>全部报告</h3><p>按更新时间倒序</p></section>
+<section class="panel soft">
+  {% if recent %}
+  <table>
+    <thead><tr><th>编号</th><th>事项</th><th>事项数</th><th>受理</th><th>缺口</th><th>门禁</th><th>状态</th><th>更新</th></tr></thead>
+    <tbody>
+      {% for row in recent %}
+      <tr>
+        <td class="mono">{{ row['report_id'] }}</td>
+        <td>{{ row['title'] }}</td>
+        <td>{{ row['matter_count'] }}</td>
+        <td>{{ row['accepted_count'] }}</td>
+        <td>{{ row['gap_total'] }}</td>
+        <td>{{ row['gates_passed'] }}/{{ row['gates_total'] }}</td>
+        <td><span class="tag {{ 'ok' if row['status'] == 'confirmed' else 'wait' }}">{{ row['status'] }}</span></td>
+        <td class="mono">{{ row['updated_at'][:16] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">台账为空。运行一次 Agent 后自动写入。</div>
+  {% endif %}
+</section>
+{% endblock %}
