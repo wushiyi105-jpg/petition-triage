@@ -111,3 +111,5 @@ petition_triage/templates index.html card.html
 tests/                    contract / facts / model / gate / flows + 合成模型桩
 scripts/ci_evidence.py    确定性、门禁失败、未配置三类证据
 ```
+
+Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com
