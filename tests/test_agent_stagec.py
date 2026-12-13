@@ -151,7 +151,7 @@ def test_web_pages_and_route_contract(case, model_env, store_db):
         if route.path not in {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
     }
     assert len(app.routes) - 4 == 26
-    assert len(custom_paths) == 25
+    assert len(custom_paths) == 23
     pages = (
         "/",
         "/workbench",
