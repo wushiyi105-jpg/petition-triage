@@ -126,4 +126,4 @@ scripts/agent_evidence.py Agent 4 步 3 工具、确认 v2、篡改链路共 8 �
 scripts/seed_ui.py        截图用本地库（一条 confirmed v2 Agent 记录 + demo BYOK）
 ```
 
-作者：shiyi · GitHub @wushiyi105-jpg
+作者：Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com

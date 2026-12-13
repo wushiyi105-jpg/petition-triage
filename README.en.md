@@ -26,4 +26,4 @@ uvicorn petition_triage.iface.web:app --reload
 
 ## Author
 
-shiyi · GitHub @wushiyi105-jpg
+Anastasia Wells · GitHub @wushiyi105-jpg · VictoriaParrett@outlook.com

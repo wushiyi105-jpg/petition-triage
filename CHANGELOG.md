@@ -8,7 +8,7 @@
 - Web 扩展到 26 路由 / 8 页；新增 Agent、台账、设置、边界与移动端页面，配 10 张截图。
 - 新增 `scripts/agent_evidence.py`（8 次合成 HTTP）与 `scripts/seed_ui.py`；CI 增加 schema、Agent 证据与路由校验。
 - 测试增至 103 例（阶段 B 93 + 阶段 C 10）；`SCHEMA_VERSION` 升至 0.3。
-- 作者元数据统一为 shiyi；阶段 B 历史提交不回退。
+- 作者元数据按批次署名表统一为 Anastasia Wells / VictoriaParrett@outlook.com；阶段 B 历史提交不回退。
 
 ## 0.2.0 - 2026-12-11
 

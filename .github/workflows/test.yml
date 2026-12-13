@@ -85,7 +85,12 @@ jobs:
           for path in ("README.md", "README.en.md", "CHANGELOG.md", "docs/BUILD_STATUS.md", "docs/AI_CAPABILITIES.md"):
               text = Path(path).read_text(encoding="utf-8")
               assert "0.3.0" in text or "阶段 C" in text or "Stage C" in text, path
-              assert "Anastasia" not in text and "Victoria" not in text, path
+          for path in ("README.md", "README.en.md"):
+              text = Path(path).read_text(encoding="utf-8")
+              assert "Anastasia Wells" in text, path
+              assert "VictoriaParrett@outlook.com" in text, path
+          metadata = Path("pyproject.toml").read_text(encoding="utf-8")
+          assert "Anastasia Wells" in metadata and "VictoriaParrett@outlook.com" in metadata, "pyproject.toml"
           print("docs ok")
           PY
       - name: Verify screenshots

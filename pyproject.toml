@@ -9,7 +9,7 @@ description = "信访分诊：程序定分办与时限，模型写理由与答�
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "shiyi" }]
+authors = [{ name = "Anastasia Wells", email = "VictoriaParrett@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
